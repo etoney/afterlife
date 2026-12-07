@@ -1,5 +1,6 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
+#include "CDUpdate.h"
 #include <juce_gui_basics/juce_gui_basics.h>
 #include "PluginProcessor.h"
 
@@ -242,6 +243,7 @@ private:
 
     std::vector<Plate> plates;
     juce::Rectangle<int> badgeArea, crestArea, presetArea, stripeArea, statusArea;
+    cdupdate::Badge updateBadge { "afterlife", JucePlugin_VersionString, "https://castledangermusic.com/project/afterlife/#download" };
     juce::Image backdrop, logoImage;
     float wetMeter = 0, flicker = 0;
     juce::String lastStatus;
