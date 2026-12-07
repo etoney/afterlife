@@ -1149,6 +1149,9 @@ AfterlifeEditor::AfterlifeEditor (AfterlifeProcessor& p)
     deleteButton.onClick = [this] { confirmDelete(); };
     refreshPresetBox();
 
+    addChildComponent (updateBadge);
+    updateBadge.setFont (tex::stencil (13.0f));
+
     setSize (1120, 800);
     timerCallback();   // shows the right TIME knob from the start
     startTimerHz (30);
@@ -1194,6 +1197,7 @@ void AfterlifeEditor::resized()
     gauge.setBounds (20, 14, 86, 86);
     badgeArea  = { 640, 14, 252, 86 };
     crestArea  = { 648, 19, 76, 76 };
+    updateBadge.setBounds (crestArea.getRight() + 6, badgeArea.getY() + 57, badgeArea.getRight() - crestArea.getRight() - 14, 18);   // over "WE MAKE MUSIC"
     presetArea = { 904, 14, 200, 86 };
     presetBox.setBounds (904, 36, 200, 26);
     prevButton.setBounds (904, 70, 28, 24);
