@@ -10,9 +10,8 @@ THE EASY WAY: USE THE INSTALLER
             itself, so no Terminal is needed. If you installed Afterlife by
             hand before, that copy is moved to
             ~/Library/Audio/Plug-Ins Disabled/Castle Danger (older copies).
-            The installer isn't signed by Apple yet, so the first time macOS
-            may block it. Go to System Settings > Privacy & Security, scroll
-            down and click "Open Anyway", or right-click the .pkg > Open.
+            The installer and the plug-ins are signed and notarized by
+            Apple, so macOS opens it with no warning.
   Windows:  double-click  Afterlife-v<version>-Windows-Setup.exe
             Installs the VST3 to C:\Program Files\Common Files\VST3. If
             Windows SmartScreen appears, click "More info" > "Run anyway".
