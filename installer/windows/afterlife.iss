@@ -45,4 +45,4 @@ Name: "{group}\Uninstall Afterlife"; Filename: "{uninstallexe}"
 
 [Messages]
 WelcomeLabel2=This installs Afterlife {#AppVer}, a convolution reverb and delay with section lanes, as a VST3 plug-in for every DAW on this PC.%n%nThe Echoes Never Die.
-FinishedLabel=Afterlife is installed. Open Fender Studio Pro (or your DAW), rescan plug-ins, and find it under Castle Danger.
+FinishedLabel=Afterlife is installed. Open your DAW, rescan plug-ins, and find it under Castle Danger.
