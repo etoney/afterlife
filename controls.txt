@@ -116,9 +116,9 @@ THE LANES
   As an insert, a plugin can only hear what the DAW plays through it, so
   Afterlife draws the waveform as the song plays. Play the song through
   once. The waveform is saved with the song.
-  With ARA (Fender Studio Pro: drag Afterlife onto the clip itself; Logic,
-  Cubase, Reaper: as an ARA extension), Afterlife reads the clip as soon as
-  it's applied and draws the whole thing at once. The status screen says
+  In a DAW with ARA, apply Afterlife to the clip itself (or as an ARA
+  extension, depending on the DAW): it reads the clip as soon as it's
+  applied and draws the whole thing at once. The status screen says
   "ARA // 1 OF 1 CLIP READ".
 
   Sections are placed on the song's timeline (in seconds). If you move the
