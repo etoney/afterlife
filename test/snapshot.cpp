@@ -89,7 +89,7 @@ static float peakIn (const juce::AudioBuffer<float>& b, double t0, double t1, in
 // effects off unless a test turns them on
 static void quiet (AfterlifeProcessor& p)
 {
-    p.setCurrentProgram (0);
+    p.loadProgram (0);
     setP (p, "rv_send", 0.0f); setP (p, "dl_send", 0.0f);
 }
 
@@ -224,7 +224,7 @@ int main (int argc, char** argv)
         p.setPlayConfigDetails (2, 2, SR, 512);
         for (int sp : { 0, 3, 7 })
         {
-            p.setCurrentProgram (0);
+            p.loadProgram (0);
             setP (p, "rv_space", (float) sp); setP (p, "rv_decay", after::spaces()[(size_t) sp].decay);
             p.prepareToPlay (SR, 512);
             const auto in = vocal (10.0);
@@ -375,7 +375,7 @@ int main (int argc, char** argv)
         p.setPlayConfigDetails (2, 2, SR, 512);
         for (int i = 0; i < p.getNumPrograms(); ++i)
         {
-            p.setCurrentProgram (i);
+            p.loadProgram (i);
             p.prepareToPlay (SR, 512);
             const auto out = render (p, head, vocal (3.0));
             float pk = 0; bool finite = true;
@@ -414,7 +414,7 @@ int main (int argc, char** argv)
             juce::String err;
             check (p.loadIrFile (f, err), "load an IR file (" + err + ")");
             check (juce::roundToInt (p.apvts.getRawParameterValue ("rv_space")->load()) == after::loadedIrIndex(), "loading an IR switches SPACE to LOADED IR");
-            p.setCurrentProgram (0);
+            p.loadProgram (0);
             setP (p, "rv_space", (float) after::loadedIrIndex());
             setP (p, "dry", 0.0f); setP (p, "rv_send", 100.0f); setP (p, "dl_on", 0.0f); setP (p, "rv_decay", 10.0f); setP (p, "rv_predelay", 0.0f);
             p.prepareToPlay (SR, 512);
@@ -429,12 +429,12 @@ int main (int argc, char** argv)
         }
         // user presets: save -> change -> load -> delete
         {
-            p.setCurrentProgram (0);
+            p.loadProgram (0);
             setP (p, "rv_decay", 4.4f); setP (p, "dl_feedback", 72.0f);
             check (p.saveUserPreset ("__test after"), "save user preset");
             const auto f = AfterlifeProcessor::fileForPresetName ("__test after");
             check (f.existsAsFile() && f.getFullPathName().contains ("Castle Danger"), "preset file in the Castle Danger folder: " + f.getFullPathName());
-            p.setCurrentProgram (0);
+            p.loadProgram (0);
             check (p.loadUserPreset (f) && std::abs (p.apvts.getRawParameterValue ("rv_decay")->load() - 4.4f) < 0.01f
                    && std::abs (p.apvts.getRawParameterValue ("dl_feedback")->load() - 72.0f) < 0.01f, "load user preset");
             f.deleteFile();
@@ -446,7 +446,7 @@ int main (int argc, char** argv)
         AfterlifeProcessor p; Head head;
         p.setPlayHead (&head);
         p.setPlayConfigDetails (2, 2, SR, 512);
-        p.setCurrentProgram (2);   // Vocal: Throws Only
+        p.loadProgram (2);   // Vocal: Throws Only
         setP (p, "rv_send", 18.0f);
         p.prepareToPlay (SR, 512);
         // a vocal, played through once: the waveform gets drawn
@@ -491,7 +491,7 @@ int main (int argc, char** argv)
         AfterlifeProcessor p; Head head;
         p.setPlayHead (&head);
         p.setPlayConfigDetails (2, 2, SR, 512);
-        p.setCurrentProgram (3);
+        p.loadProgram (3);
         p.prepareToPlay (SR, 512);
         const auto v = vocal (40.0);
         std::vector<juce::uint8> bins ((size_t) (40.0 / after::kBinSeconds), 0);
