@@ -1,4 +1,5 @@
 #include "PluginEditor.h"
+#include "Rebel.h"
 #include "CDStyle.h"
 
 #ifndef JucePlugin_VersionString
@@ -1143,6 +1144,8 @@ AfterlifeEditor::AfterlifeEditor (AfterlifeProcessor& p)
         else if (id - 1 != proc.getCurrentProgram() || proc.getCurrentPresetName() != proc.getProgramName (id - 1)) proc.loadProgram (id - 1);
     };
     for (auto* b : { &prevButton, &nextButton, &saveButton, &deleteButton }) addAndMakeVisible (*b);
+    rebel = std::make_unique<cdrebel::Button> (proc.apvts);
+    addAndMakeVisible (*rebel);
     prevButton.onClick = [this] { stepPreset (-1); };
     nextButton.onClick = [this] { stepPreset (1); };
     saveButton.onClick = [this] { promptSave(); };
@@ -1204,6 +1207,7 @@ void AfterlifeEditor::resized()
     nextButton.setBounds (936, 70, 28, 24);
     saveButton.setBounds (970, 70, 62, 24);
     deleteButton.setBounds (1040, 70, 64, 24);
+    if (rebel != nullptr) rebel->setBounds (1050, 16, 54, 16);   // REBEL: The Master keeps its hands off
     stripeArea = { 0, 110, getWidth(), 10 };
 
     auto knobAt = [this] (const char* id) -> Knob&

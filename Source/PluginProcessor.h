@@ -5,6 +5,7 @@
 #include "Sections.h"
 #include "Waveform.h"
 #include "Presets.h"
+#include "CDLink.h"
 
 class AfterlifeProcessor : public juce::AudioProcessor
                          #if JucePlugin_Enable_ARA
@@ -80,7 +81,17 @@ public:
     juce::String getCurrentPresetName() const { return currentPresetName; }
     std::atomic<int> presetVersion { 0 };
 
+    // ---- Castle Danger Link: The Master sees Afterlife, which track it's on and the song's tempo, and can set it
+    using Link = cdlink::PluginLink<juce::AudioProcessorValueTreeState>;
+    Link& getLink() { return *link; }
+    juce::String getTrackName() const { const juce::ScopedLock sl (nameLock); return trackName; }
+    void updateTrackProperties (const TrackProperties& props) override { const juce::ScopedLock sl (nameLock); trackName = props.name.value_or (juce::String()); }
+
 private:
+    std::unique_ptr<Link> link;
+    juce::CriticalSection nameLock;
+    juce::String trackName;
+    std::atomic<double> heardSeconds { 0.0 }, lastBpm { 0.0 };
     void resetToDefaults();
     void publish();   // sections -> audio thread (call with sectionLock held)
 

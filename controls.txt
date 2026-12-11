@@ -143,3 +143,11 @@ PRESETS
   never touches them. User presets are saved here:
       macOS:    ~/Library/Application Support/Castle Danger/Afterlife/Presets
       Windows:  %APPDATA%\Castle Danger\Afterlife\Presets
+
+THE MASTER (Castle Danger Mix System)
+Afterlife talks to The Master over Castle Danger Link. When The Master plans the mix, it sets the reverb
+to match the space in your reference profile: the SPACE (a plate on vocals, a tight chamber on drums and
+guitars), DECAY (how long the reference songs ring after a stop), PRE-DELAY (locked to the song's tempo),
+SEND (how wet the reference is against your mix), the reverb's LOW CUT and HIGH CUT, and DUCK on a lead
+vocal. The delay is left exactly as you set it, and so are your automation lanes. A LOADED IR is kept.
+REBEL (top right): Afterlife ignores The Master and keeps your settings.

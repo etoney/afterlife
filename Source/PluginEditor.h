@@ -235,6 +235,7 @@ private:
 
     juce::ComboBox presetBox;
     juce::TextButton prevButton { "<" }, nextButton { ">" }, saveButton { "SAVE" }, deleteButton { "DELETE" };
+    std::unique_ptr<juce::ToggleButton> rebel;   // REBEL: The Master hands off
     juce::Array<juce::File> userFiles;
     int lastPresetVersion = -1, lastSectionsVersion = -1;
     std::unique_ptr<AfterDialog> dialog;
