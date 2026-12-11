@@ -512,6 +512,44 @@ int main (int argc, char** argv)
         check (writePng (ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f), dir.getChildFile ("gui_ara.png")), "ARA snapshot: the whole clip drawn at once");
     }
 
+    // ---------------- Castle Danger Link: The Master (in "another plugin binary") sees Afterlife and sets it
+    {
+        AfterlifeProcessor d;
+        auto otherBinary = cdlink::Node::createIsolatedForTesting();
+        juce::var lastStatus, lastApplied;
+        cdlink::Endpoint master ("master", [&] (const juce::var& m)
+        {
+            const auto t = m.getProperty ("type", "").toString();
+            if (t == "status" && m.getProperty ("from", "").toString() == d.getLink().getId()) lastStatus = m;
+            if (t == "applied") lastApplied = m;
+        }, otherBinary);
+        auto pump = [] (int ms) { juce::MessageManager::getInstance()->runDispatchLoopUntil (ms); };
+        for (int i = 0; i < 30 && ! master.isOnline(); ++i) pump (50);
+        pump (1600);
+        check (lastStatus.isObject() && lastStatus.getProperty ("kind", "").toString() == "afterlife"
+               && std::abs ((double) lastStatus.getProperty ("params", {}).getProperty ("rv_decay", -1.0) - 1.2) < 0.01
+               && lastStatus.getProperty ("extra", {}).hasProperty ("bpm"),
+               "Afterlife reports itself over the link: its controls, its track and the song's tempo");
+        auto set = cdlink::Endpoint::makeMessage ("set");
+        auto* prm = new juce::DynamicObject();
+        prm->setProperty ("rv_decay", 2.4); prm->setProperty ("rv_predelay", 62.5); prm->setProperty ("rv_send", 18.0); prm->setProperty ("dl_on", 0.0);
+        set->setProperty ("params", juce::var (prm));
+        set->setProperty ("note", "test");
+        master.send (set, lastStatus.getProperty ("from", "").toString());
+        for (int i = 0; i < 40 && ! lastApplied.isObject(); ++i) pump (50);
+        check (std::abs (d.apvts.getRawParameterValue ("rv_decay")->load() - 2.4f) < 0.02f && std::abs (d.apvts.getRawParameterValue ("rv_predelay")->load() - 62.5f) < 0.2f
+               && d.apvts.getRawParameterValue ("dl_on")->load() < 0.5f && lastApplied.isObject() && d.getCurrentPresetName() == "Set by The Master",
+               "The Master can set Afterlife (decay, pre-delay, send, delay off) and gets a confirmation");
+        d.apvts.getParameter ("rebel")->setValueNotifyingHost (1.0f);
+        lastApplied = juce::var();
+        auto set2 = cdlink::Endpoint::makeMessage ("set");
+        auto* prm2 = new juce::DynamicObject(); prm2->setProperty ("rv_decay", 5.0);
+        set2->setProperty ("params", juce::var (prm2));
+        master.send (set2, lastStatus.getProperty ("from", "").toString());
+        for (int i = 0; i < 20; ++i) pump (50);
+        check (std::abs (d.apvts.getRawParameterValue ("rv_decay")->load() - 2.4f) < 0.02f, "REBEL: The Master's settings are left alone");
+    }
+
     std::printf ("\n%d failure(s)\n", failures);
     return failures == 0 ? 0 : 1;
 }

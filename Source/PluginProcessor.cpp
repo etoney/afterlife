@@ -1,4 +1,5 @@
 #include "PluginProcessor.h"
+#include "Rebel.h"
 #include "PluginEditor.h"
 #include "AfterlifeARA.h"
 
@@ -11,8 +12,27 @@ AfterlifeProcessor::AfterlifeProcessor()
                                        .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
       apvts (*this, nullptr, "Afterlife", createLayout())
 {
-    const juce::ScopedLock l (sectionLock);
-    publish();
+    {
+        const juce::ScopedLock l (sectionLock);
+        publish();
+    }
+    link = std::make_unique<Link> ("afterlife", "Afterlife", JucePlugin_VersionString, apvts,
+        juce::StringArray { "rv_on", "rv_space", "rv_send", "rv_decay", "rv_predelay", "rv_lowcut", "rv_highcut", "rv_width", "rv_duck", "rv_level",
+                            "dl_on", "dl_sync", "dl_div", "dl_ms", "dl_feedback", "dl_mode", "dl_tone", "dl_lowcut", "dl_dirt", "dl_duck", "dl_send", "dl_level",
+                            "dry", "output" });
+    link->onSetByMaster = [this] (const juce::StringArray&) { currentPresetName = "Set by The Master"; ++presetVersion; };
+    link->onOtherMessage = [this] (const juce::var& m)
+    {
+        if (m.getProperty ("type", "").toString() == "measure-reset") heardSeconds = 0.0;
+    };
+    link->extraStatus = [this]
+    {
+        auto* o = new juce::DynamicObject();
+        o->setProperty ("track", getTrackName());
+        o->setProperty ("bpm", lastBpm.load());       // the song's tempo, for tempo-locked pre-delay and delay times
+        o->setProperty ("seconds", heardSeconds.load());
+        return juce::var (o);
+    };
 }
 
 AfterlifeProcessor::~AfterlifeProcessor() { engine.release(); }
@@ -66,6 +86,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout AfterlifeProcessor::createLa
     p.push_back (std::make_unique<AudioParameterFloat> (ParameterID { "dry", 1 },         "Dry",             NormalisableRange<float> (0.0f, 100.0f, 1.0f), 100.0f, pctAttr));
     p.push_back (std::make_unique<AudioParameterFloat> (ParameterID { "output", 1 },      "Output",          NormalisableRange<float> (-12.0f, 12.0f, 0.1f), 0.0f, dbAttr));
     p.push_back (std::make_unique<AudioParameterBool>  (ParameterID { "lanes", 1 },       "Lanes On", true));
+    p.push_back (cdrebel::makeParam());   // REBEL: The Master hands off
     return { p.begin(), p.end() };
 }
 
@@ -182,7 +203,14 @@ void AfterlifeProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     tr.bpm = ps.bpm > 0 ? ps.bpm : 120.0;
     engine.setParams (currentParams());
     const auto set = std::atomic_load (&live);
+    double inPow = 0;
+    for (int c = 0; c < outChs; ++c) { auto* d = buffer.getReadPointer (c); for (int i = 0; i < n; ++i) inPow += (double) d[i] * d[i]; }
     engine.process (buffer.getArrayOfWritePointers(), outChs, n, tr, set.get());
+    double outPow = 0;
+    for (int c = 0; c < outChs; ++c) { auto* d = buffer.getReadPointer (c); for (int i = 0; i < n; ++i) outPow += (double) d[i] * d[i]; }
+    if (link != nullptr) link->env.addPowers (inPow / juce::jmax (1, outChs * n), outPow / juce::jmax (1, outChs * n), n);
+    if (ps.bpm > 0) lastBpm = ps.bpm;
+    if (inPow > 1.0e-8 * (double) juce::jmax (1, outChs * n) && getSampleRate() > 0) heardSeconds = heardSeconds.load() + n / getSampleRate();
 }
 
 //==============================================================================
@@ -337,7 +365,7 @@ void AfterlifeProcessor::resetToDefaults()
 {
     for (auto* p : getParameters())
         if (auto* rp = dynamic_cast<juce::RangedAudioParameter*> (p))
-            rp->setValueNotifyingHost (rp->getDefaultValue());
+            if (rp->getParameterID() != "rebel") rp->setValueNotifyingHost (rp->getDefaultValue());   // a preset never changes REBEL
 }
 
 // The HOST's program change is ignored: presets are chosen only in the plugin's own preset menu (loadProgram).
